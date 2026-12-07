@@ -1,0 +1,34 @@
+# ---- Python environment and caches
+.venv/
+__pycache__/
+*.pyc
+
+# ---- secrets and local databases: never pushed
+.env
+.env.*
+*.db
+*.sqlite
+*.sqlite3
+*.pem
+*.key
+secrets/
+
+# ---- large files: shared through the GitHub release, not git (only the top-level folders: web/data stays in git)
+/data/
+/models/
+/runs/
+/release/
+*.zip
+*.pt
+*.npz
+
+# ---- clean-up folder (old models, runs and copies waiting to be deleted)
+/_to_delete/
+
+# ---- logs and editor / OS files
+*.log
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store

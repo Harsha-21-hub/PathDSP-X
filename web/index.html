@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PathDSP-X</title>
+<meta name="description" content="Cross-Study, Ranking-Aware and Calibrated Pathway-Based Prediction of Cancer Drug Sensitivity. PathDSP-X predicts how cancer cell lines respond to drugs from the activity of 196 cancer pathways, trained across five drug screens, with a 90 % range on every prediction.">
+<meta name="theme-color" content="#dfe3e9">
+<link rel="icon" href="img/g1589.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/public-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(){var d=document.documentElement;d.dataset.admin="off";d.dataset.canAdmin="no";try{if(localStorage.getItem("pdx-side")==="collapsed")d.dataset.side="collapsed";}catch(e){}try{d.dataset.theme="light";localStorage.removeItem("pdx-theme");if(localStorage.getItem("pdx-admin")==="on")d.dataset.admin="on";}catch(e){}})();</script>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="topbar">
+  <button class="icon-btn menu-btn" id="menu" type="button" aria-label="Open the sidebar" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9 4.5v15"/></svg></button>
+  <a class="brand" href="#/" aria-label="PathDSP-X home"><i></i><span>PathDSP-X</span></a>
+</div>
+<aside class="side" id="nav" aria-label="Sidebar">
+  <div class="side-top">
+    <button class="icon-btn side-toggle" id="side-toggle" type="button" aria-label="Collapse the sidebar" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9 4.5v15"/></svg></button>
+    <a class="brand" href="#/" aria-label="PathDSP-X home"><i></i><span>PathDSP-X</span></a>
+  </div>
+  <nav class="nav-links" id="nav-links" aria-label="Pages">
+    <a href="#/" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5"/><path d="M6 9.5V19h12V9.5"/></svg><span>Home</span></a>
+    <a href="#/predict" title="Predict"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3"/></svg><span>Predict</span></a>
+    <a href="#/results" title="Results"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19V11M12 19V5M19 19v-6"/></svg><span>Results</span></a>
+    <a href="#/map" title="Sensitivity map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="4.5" height="4.5" rx="1"/><rect x="9.75" y="4" width="4.5" height="4.5" rx="1"/><rect x="15.5" y="4" width="4.5" height="4.5" rx="1"/><rect x="4" y="9.75" width="4.5" height="4.5" rx="1"/><rect x="9.75" y="9.75" width="4.5" height="4.5" rx="1"/><rect x="4" y="15.5" width="4.5" height="4.5" rx="1"/></svg><span>Sensitivity map</span></a>
+    <a href="#/history" title="History"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4.5V8h3.5"/><path d="M12 8v4.5l3 2"/></svg><span>History</span></a>
+    <a href="#/train" class="admin-only" title="Train"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2.5v3.5M15 2.5v3.5M9 18v3.5M15 18v3.5M2.5 9h3.5M2.5 15h3.5M18 9h3.5M18 15h3.5"/></svg><span>Train</span></a>
+    <a href="#/live" class="admin-only" title="Live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></svg><span>Live</span></a>
+  </nav>
+  <div class="side-foot">
+    <a class="status admin-only" id="status" href="#/live" title=""><i class="well"></i><span>Checking the machine</span></a>
+    <button class="side-row" type="button" data-account="" aria-label="Sign in or create an account" title="Account">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c1.2-3.6 3.8-5.4 7-5.4s5.8 1.8 7 5.4"/></svg><span>Sign in</span>
+    </button>
+    <button class="side-row" id="search" type="button" aria-label="Search pages, drugs and cell lines (Ctrl K)" title="Search (Ctrl K)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Search</span><kbd>Ctrl K</kbd>
+    </button>
+    <button class="side-row" id="theme" type="button" aria-label="Switch between light and dark" title="Light or dark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><span>Light or dark</span>
+    </button>
+    <label class="switch admin-switch" title="Shows the Train and Live pages, every run and the training details"><input type="checkbox" id="admin"><i></i><span>Admin mode</span></label>
+  </div>
+</aside>
+<div class="side-scrim" id="side-scrim" aria-hidden="true"></div>
+
+<main id="main" tabindex="-1"></main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <h4>PathDSP-X</h4>
+        <p>Cross-Study, Ranking-Aware and Calibrated Pathway-Based Prediction of Cancer Drug Sensitivity. Built on PathDSP by Tang and Gottlieb, Scientific Reports 11, 3128 (2021).</p>
+      </div>
+      <div>
+        <h4 class="team-head"><span>Team G1589</span><span>CSM, NGIT</span></h4>
+        <ul class="team"><li>Isha Damani</li><li>Akshadaa Kalyankar</li><li>Sri Harsha Sorra</li><li>Rishith Koduri</li><li>Shiva Rama Reddy Muchinthala</li></ul>
+      </div>
+      <div>
+        <h4>Code and data</h4>
+        <p><a href="https://github.com/Harsha-21-hub/PathDSP-X" target="_blank" rel="noopener">github.com/Harsha-21-hub/PathDSP-X</a><br>
+        <a href="https://github.com/Harsha-21-hub/PathDSP-X/releases/latest" target="_blank" rel="noopener">Data, models and runs (release)</a></p>
+      </div>
+    </div>
+    <div class="fine">
+      <p>Research use only. Predictions are for cell lines in the laboratory and are not medical advice.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="tip" id="tip" role="status"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="cur-ring" aria-hidden="true"></div><div class="cur-dot" aria-hidden="true"></div>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
