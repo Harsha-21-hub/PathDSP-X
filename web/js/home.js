@@ -198,7 +198,7 @@ export async function mount(root, r, app) {
     if (L.kind === "block") { const b = w.blocks[L.i]; return [`BLOCK_0${L.i + 1}`, `${b.key} · ${b.n}`, b.desc]; }
     if (L.kind === "study") { const s = w.studies[L.i]; return [`STUDY_0${L.i + 1}`, s.name, `PAIRS ${fmtN(s.pairs)}`, `CELLS ${s.cells}  ·  DRUGS ${s.drugs}`, "↳ CLICK TO EXPLORE"]; }
     if (L.kind === "ring") { const s = w.studies[L.i]; return [s.name, `${fmtN(s.pairs)} pairs`]; }
-    if (L.kind === "core") return ["MODEL B", `TRAINED ON 5 STUDIES · ${fmtN(w.totals.pairs)} PAIRS`, "90 % RANGE: 89.4 % COVERAGE ON UNSEEN STUDIES"];
+    if (L.kind === "core") return ["ENHANCED (AAC)", `TRAINED ON 5 STUDIES · ${fmtN(w.totals.pairs)} PAIRS`, "90 % RANGE: 89.6 % COVERAGE ON UNSEEN STUDIES"];
     return [];
   }
   const dots = $("w-dots");

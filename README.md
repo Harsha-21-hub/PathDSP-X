@@ -13,21 +13,34 @@ a Python server (FastAPI + PyTorch) and a web page (HTML, CSS and JavaScript, no
 ## The four models
 
 The website shows these four models, and only these four, on every page (visitor and admin mode).
-**Baseline** is PathDSP as published; **Enhanced** is PathDSP-X, the pathway graph model, for both responses.
+**Baseline** is the PathDSP network (Tang & Gottlieb 2021); **Enhanced** is PathDSP-X, the pathway graph model.
+All four come from one final training on an A100 GPU (9 Dec 2026): for each dataset, Baseline and Enhanced were trained
+with **identical settings**, on the same folds (seed 42), so the comparison is fair.
 
 | Model | What it is | Data | Response | Held-out score |
 | --- | --- | --- | --- | --- |
-| **Baseline (IC50)** | PathDSP as published: the authors' network and training | GDSC `input.txt` (37,732 pairs) | −log10 IC50 | 10-fold CV: RMSE 0.401, PCC 0.943, per-drug PCC 0.753 |
-| **Enhanced (IC50)** | PathDSP-X: the 196 PID pathways as a graph with drug-conditioned attention, training upgrades C, E, F, G and a drug-wise z target | GDSC `input.txt` (37,732 pairs) | −log10 IC50 | 10-fold CV: RMSE 0.397, PCC 0.944, per-drug PCC 0.753 |
-| **Baseline (AAC)** | PathDSP as published, trained on all 5 CSA studies | CCLE, CTRPv2, gCSI, GDSCv1, GDSCv2 | AAC | leave-study-out: RMSE 0.126, PCC 0.653, per-drug PCC 0.358 |
-| **Enhanced (AAC)** | PathDSP-X: the 196 PID pathways as a graph, a drug graph encoder, a ranking loss and a study-wise z target | all 5 CSA studies (587,709 pairs) | AAC | leave-study-out (same settings, run `20261109-065910_GRAPH_csa-ALL`): RMSE 0.131, PCC 0.660, per-drug PCC 0.373 |
+| **Baseline (IC50)** | the PathDSP network | GDSC `input.txt` (37,732 pairs) | −log10 IC50 | 10-fold CV: RMSE 0.395, PCC 0.945, per-drug PCC 0.754 · CCLE external: RMSE 0.973, PCC 0.769 |
+| **Enhanced (IC50)** | PathDSP-X: the 196 PID pathways as a graph with drug-conditioned attention | GDSC `input.txt` (37,732 pairs) | −log10 IC50 | 10-fold CV: RMSE 0.397, PCC 0.944, per-drug PCC 0.748 · CCLE external: RMSE 0.956, PCC 0.783 |
+| **Baseline (AAC)** | the PathDSP network | all 5 CSA studies: CCLE, CTRPv2, gCSI, GDSCv1, GDSCv2 (587,709 pairs) | AAC | leave-study-out: RMSE 0.131, PCC 0.661, per-drug PCC 0.372 |
+| **Enhanced (AAC)** | PathDSP-X: the pathway graph plus a drug structure encoder | all 5 CSA studies (587,709 pairs) | AAC | leave-study-out: RMSE 0.130, PCC 0.664, per-drug PCC 0.374 |
+
+Training settings, the same for Baseline and Enhanced: AdaMax, lr 0.0004 (halved on a plateau), weight decay 1e-5,
+dropout 0.1, clip 5, He-normal init, MSE loss, EMA weights, early stopping on the global validation RMSE (10 % of the
+training pairs), up to 800 epochs with patience 30. GDSC: batch 8, drug-wise z target. 5 studies: batch 64, study-wise z
+target, ranking loss (weight 0.5). Each run has its held-out test folds and an all-data model (the one the website uses).
+
+In short: on GDSC the two are statistically equal (paired test over 10 folds, p ≥ 0.27), and Enhanced transfers better
+to the external CCLE set. Across studies Enhanced is better on every metric and on 4 of the 5 held-out studies.
 
 | Model | Run and model id (in `runs/` and `models/`) |
 | --- | --- |
-| Baseline (IC50) | `20261109-175325_PAPER_input_1-plain` |
-| Enhanced (IC50) | `20261103-061330_GRAPH_input` |
-| Baseline (AAC) | `20261117-002815_PAPER_csa-ALL_G1` |
-| Enhanced (AAC) | `20261110-081934_GRAPH_csa-ALL_F3-aac-B` |
+| Baseline (IC50) | `20261209-050023_PathDSP_input_A100-base_gdsc` |
+| Enhanced (IC50) | `20261209-050022_PathDSP-X_input_A100-enh_gdsc` |
+| Baseline (AAC) | `20261209-050021_PathDSP_csa-ALL_A100-base_csa` |
+| Enhanced (AAC) | `20261209-050020_PathDSP-X_csa-ALL_A100-enh_csa` |
+
+The notebook that trained them is `aikosh/PathDSP-X_A100_final_training.ipynb`; its comparison tables are in
+`A100_results/`.
 
 Lower RMSE is better; higher PCC is better. *Per-drug PCC* measures how well a model ranks the cell lines of one
 drug, which is what matters when choosing a drug.
@@ -92,12 +105,13 @@ The code is on GitHub. Data, models and runs are too large for git and are **not
 | --- | --- |
 | `data/` | `input.zip` (GDSC, Zenodo 7532963), `processed_data_GDSC.zip` (for the CCLE external test), `csa/` (the 5 IMPROVE CSA studies); `cache/` is built automatically |
 | `models/` | the four models above: one `.pt` and one `.json` each |
-| `runs/` | the four run folders above, plus `20261109-065910_GRAPH_csa-ALL`: the leave-study-out test of Enhanced (AAC), which gives that all-data model its held-out scores and 90 % ranges |
+| `runs/` | the four run folders above: held-out folds, predictions, 90 % ranges, SHAP and the CCLE external test |
 | `refs/` | `cell_info.tsv`, `drug_info.tsv`, `c2.cp.pid.v2024.1.Hs.symbols.gmt` (in git) |
 
-Data and models are attached to the GitHub release
-[PathDSP-X: data, models and runs](https://github.com/Harsha-21-hub/PathDSP-X/releases/latest).
-Extract them next to `app.py`. The website uses only the four models listed above.
+Data, models and runs are attached to the GitHub release
+[PathDSP-X v1.1: data and the final A100 models](https://github.com/Harsha-21-hub/PathDSP-X/releases/latest):
+`PathDSP-X_data.zip`, `PathDSP-X_A100_models.zip` and `PathDSP-X_A100_runs.zip`. Extract them next to `app.py`.
+The website uses only the four models listed above.
 
 `data/csa/` can be rebuilt from the raw benchmark files with `tools/build_csa.py`.
 

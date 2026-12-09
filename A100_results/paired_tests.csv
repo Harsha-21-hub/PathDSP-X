@@ -1,0 +1,3 @@
+dataset,evaluation,same folds,folds,mean ΔRMSE (Enhanced − Baseline),Enhanced wins,Baseline wins,p sign,p Wilcoxon,p t-test,verdict
+csa-ALL,Leave-study-out,True,5,-0.0014866997498466372,4,1,0.375,0.125,0.11502644829788657,"Enhanced has the lower RMSE by 0.0015 on average, on 4 of 5 folds; no test reaches p < 0.05"
+input,Mixed,True,10,0.001871574784431479,4,6,0.75390625,0.375,0.2717791968272598,"Baseline has the lower RMSE by 0.0019 on average, on 6 of 10 folds; no test reaches p < 0.05"

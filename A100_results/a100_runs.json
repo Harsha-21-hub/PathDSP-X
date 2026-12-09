@@ -1,0 +1,6 @@
+{
+ "enh_csa": "20261209-050020_PathDSP-X_csa-ALL_A100-enh_csa",
+ "base_csa": "20261209-050021_PathDSP_csa-ALL_A100-base_csa",
+ "enh_gdsc": "20261209-050022_PathDSP-X_input_A100-enh_gdsc",
+ "base_gdsc": "20261209-050023_PathDSP_input_A100-base_gdsc"
+}

@@ -48,7 +48,7 @@ export async function mount(root, r, app) {
   const tech = (m) => [m.role, m.tag, m.data_name, m.kind, m.rmse !== null && m.rmse !== undefined ? `CV RMSE ${m.rmse.toFixed(3)}` : "", m.short].filter(Boolean).join("   ");
   const label = (m) => (m.pick ? m.pick_label + (admin ? "   " + m.short : "") : tech(m));
   const sel = select(models.map((m) => ({ key: m.id, label: label(m) })), state.model, (id) => { state.model = id; loadModel(); });
-  clear(body).append(el("section", { class: "sect", style: { marginTop: "0" } }, el("h2", { text: "Model" }), el("p", { class: "sub", text: admin ? `${models.length} trained models. The baseline and enhanced models come first.` : "The baseline is PathDSP as published. The enhanced model is this project's PathDSP-X: the pathway graph, trained on GDSC for IC50 and on all five studies for AAC." }),
+  clear(body).append(el("section", { class: "sect", style: { marginTop: "0" } }, el("h2", { text: "Model" }), el("p", { class: "sub", text: admin ? `${models.length} trained models. The baseline and enhanced models come first.` : "Baseline is the PathDSP network; Enhanced is this project's PathDSP-X, the pathway graph (with a drug structure encoder for AAC). Both were trained with identical settings: on GDSC for IC50 and on all five studies for AAC." }),
     field("Trained model", sel), el("div", { style: { marginTop: "12px" } }, modelFacts)), pickers, result);
 
   async function loadModel() {

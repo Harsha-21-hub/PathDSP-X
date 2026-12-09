@@ -85,9 +85,26 @@ def _f4(v):
 # ======================================================================================================================
 # shell: what the header shows on every page
 # ======================================================================================================================
-def tier(model, data, upgrades):
-    """baseline = the authors' network as published; enhanced = Model A (same network + recipe) or Model B
-    (pathway graph trained on all 5 CSA studies); everything else is an experiment, shown in admin mode only"""
+# (9 Dec) the four project models come from the final A100 training: Baseline (the PathDSP network) and Enhanced
+# (the PathDSP-X pathway graph), each on GDSC IC50 and on all 5 studies (AAC), trained with identical settings.
+# Exactly these four runs (and their all-data models, same ids) are the project's models.
+FINAL4 = {"20261209-050023_PathDSP_input_A100-base_gdsc": "Baseline (IC50)",
+          "20261209-050022_PathDSP-X_input_A100-enh_gdsc": "Enhanced (IC50)",
+          "20261209-050021_PathDSP_csa-ALL_A100-base_csa": "Baseline (AAC)",
+          "20261209-050020_PathDSP-X_csa-ALL_A100-enh_csa": "Enhanced (AAC)"}
+
+
+def is_final4(rid):
+    return str(rid or "") in FINAL4
+
+
+def tier(model, data, upgrades, rid=""):
+    """baseline / enhanced = the four project models (the A100 runs; before 9 Dec: the authors' network as published
+    and Model B); everything else is an experiment, shown in admin mode only"""
+    if is_final4(rid):
+        return "baseline" if model == "paper" else ("enhanced" if model == "graph" else "other")
+    if rid:                                                  # (9 Dec) every other run is an experiment (admin mode)
+        return "other"
     if model == "paper":                                     # (7 Dec) the PathDSP network with upgrades is an experiment
         return "other" if upgrades else "baseline"
     if model == "graph" and str(data) in ("input", "csa-ALL"):   # Model B: the pathway graph, IC50 or AAC
@@ -95,10 +112,10 @@ def tier(model, data, upgrades):
     return "other"
 
 
-def display_name(model, data, upgrades):
+def display_name(model, data, upgrades, rid=""):
     """(7 Dec) what every page calls a model: Baseline or Enhanced, with its response (IC50 or AAC)"""
     unit = "AAC" if D.is_csa(str(data or "")) else "IC50"
-    t = tier(model, data, upgrades)
+    t = tier(model, data, upgrades, rid)
     if t in ("baseline", "enhanced"):
         return f"{t.capitalize()} ({unit})"
     if model == "paper" and upgrades:
@@ -153,10 +170,10 @@ def run_parts(r):
     names = [C.SCHEMES[s]["name"] for s in keys]
     data = D.dataset_name(c.get("data", "?"))
     ev = ", ".join(names) + (", plus all-data model" if names and c.get("final") else "") if names else "all-data model"
-    who = display_name(c.get("model"), c.get("data"), meta["upgrades"])
+    who = display_name(c.get("model"), c.get("data"), meta["upgrades"], r["id"])
     return {"id": r["id"], "short": r["id"][:15], "state": r["state"], "tag": U.model_tag(c),
             "data": data, "schemes": names or ["all-data model"], "keys": keys, "final": bool(c.get("final")),
-            "tier": tier(c.get("model"), c.get("data"), meta["upgrades"]), "role": who if role else "",
+            "tier": tier(c.get("model"), c.get("data"), meta["upgrades"], r["id"]), "role": who if role else "",
             "title": " \u00b7 ".join([who, data, ev, _when(r["id"])]),
             "note": r["id"][16:].split("_", 2)[-1] if r["id"].count("_") >= 3 else ""}
 
@@ -185,7 +202,7 @@ def runs():
 # ======================================================================================================================
 # PREDICT
 # ======================================================================================================================
-ROLE_ORDER = ["Model B", "Model A", "Base paper (rerun)", "Model A, F1 final", "Model B, Run A, leave-study-out",
+ROLE_ORDER = ["Enhanced (A100)", "Baseline (A100)", "Model B", "Model A", "Base paper (rerun)", "Model A, F1 final", "Model B, Run A, leave-study-out",
               "Model B, Run B, leave-study-out", "Model B, Run A, F2 final", "Model B, Run B, F3 final"]
 
 
@@ -193,6 +210,8 @@ def model_role(m):
     """presentation name of a model: Base paper (the authors' FNN as published), Model A (same FNN + recipe and
     drug-wise z target), Model B (pathway-graph model trained on all 5 CSA studies; Run A raw AAC, Run B S, R, M)"""
     rid, up = m.get("run_id") or m.get("id", ""), m.get("upgrades") or ""
+    if is_final4(rid):                                       # (9 Dec) the four project models
+        return "Baseline (A100)" if m.get("model") == "paper" else "Enhanced (A100)"
     final = rid.rsplit("_", 1)[-1] if m.get("kind") == "final" and "_F" in rid else ""
     fin = f", {final.split('-')[0]} final" if final else ""
     if m.get("model") == "paper" and not up:
@@ -225,12 +244,12 @@ def _cv_main(m):
 
 # the models everyone sees: (key, label, roles in order of preference, datasets, the model it is compared with)
 IC50, AAC = ("input",), ("csa-ALL",)
-PICKS = [("base_ic50", "Baseline (IC50): PathDSP as published, GDSC", ("Base paper (rerun)",), IC50, "b_ic50"),
-         ("b_ic50", "Enhanced (IC50): PathDSP-X pathway graph, GDSC", ("Model B",), IC50, "base_ic50"),
-         ("base_aac", "Baseline (AAC): PathDSP as published, all 5 studies", ("Base paper (rerun)",), AAC, "b_aac"),
-         ("b_aac", "Enhanced (AAC): PathDSP-X pathway graph, all 5 studies",
-          ("Model B, Run B, F3 final", "Model B, Run B, leave-study-out", "Model B, Run A, F2 final",
-           "Model B, Run A, leave-study-out"), AAC, "base_aac")]
+# (9 Dec) the four models of the final A100 training; Baseline and Enhanced share every training setting per dataset
+PICKS = [("base_ic50", "Baseline (IC50): PathDSP network, GDSC", ("Baseline (A100)",), IC50, "b_ic50"),
+         ("b_ic50", "Enhanced (IC50): PathDSP-X pathway graph, GDSC", ("Enhanced (A100)",), IC50, "base_ic50"),
+         ("base_aac", "Baseline (AAC): PathDSP network, all 5 studies", ("Baseline (A100)",), AAC, "b_aac"),
+         ("b_aac", "Enhanced (AAC): PathDSP-X pathway graph + drug encoder, all 5 studies", ("Enhanced (A100)",), AAC,
+          "base_aac")]
 
 
 # (7 Dec) the four models of the project, and only these, appear on every page (visitor and admin mode)
@@ -242,11 +261,18 @@ def pick_labels():
     return {m["id"]: m["pick_label"] for m in models() if m.get("pick_label")}
 
 
+# (9 Dec) the four models used before the A100 training, so older History entries still say what they were
+EARLIER = {"20261109-175325_PAPER_input_1-plain": "Baseline (IC50), earlier version (before the A100 training)",
+           "20261103-061330_GRAPH_input": "Enhanced (IC50), earlier version (before the A100 training)",
+           "20261117-002815_PAPER_csa-ALL_G1": "Baseline (AAC), earlier version (before the A100 training)",
+           "20261110-081934_GRAPH_csa-ALL_F3-aac-B": "Enhanced (AAC), earlier version (before the A100 training)"}
+
+
 def history_label(label, model_id, names):
     """(7 Dec) a History entry's model name: today's name for one of the four models, otherwise a plain note"""
     if model_id in names:
         return names[model_id]
-    return "An earlier model (no longer kept)"
+    return EARLIER.get(model_id, "An earlier model (no longer kept)")
 
 
 def models():
@@ -278,12 +304,13 @@ def models():
                          f"RMSE {U.f3(sm.get('RMSE'))}, PCC {U.f3(sm.get('PCC'))}, per-drug PCC {U.f3(sm.get('per_drug_PCC'))}")
         facts.append("target drug-wise z" if m.get("target") == "drug_z" else
                      ("target study-wise z" if m.get("target") == "study_z" else f"target {D.unit_of(m['data'])['name']}"))
-        out.append({"id": m["id"], "role": display_name(m.get("model"), m.get("data"), m.get("upgrades")), "short": m["id"][:15],
+        out.append({"id": m["id"], "role": display_name(m.get("model"), m.get("data"), m.get("upgrades"), m.get("run_id") or m["id"]),
+                    "short": m["id"][:15],
                     "tag": m.get("tag", "?") + (f"+{m['upgrades']}" if m.get("upgrades") else ""),
                     "data": m.get("data"), "data_name": m.get("data_name", "?"),
                     "kind": "all-data model" if m.get("kind") == "final" else "best fold",
                     "rmse": cvm.get("RMSE"), "facts": facts, "available": bool(avail.get(m.get("data"))),
-                    "tier": tier(m.get("model"), m.get("data"), m.get("upgrades")),
+                    "tier": tier(m.get("model"), m.get("data"), m.get("upgrades"), m.get("run_id") or m["id"]),
                     "pick": m["id"] in pick, "pick_order": pick.get(m["id"], (9, ""))[0],
                     "pick_label": pick.get(m["id"], (9, ""))[1],
                     "pick_key": pick.get(m["id"], (9, "", "", ""))[2], "partner": pick.get(m["id"], (9, "", "", ""))[3]})
@@ -371,7 +398,7 @@ def _test_name(rid, sch):
     except Exception:
         cfg = {}
     meta = _run_meta(cfg, rid) if cfg else {}
-    who = display_name(cfg.get("model"), cfg.get("data"), meta.get("upgrades")) if cfg else "The model"
+    who = display_name(cfg.get("model"), cfg.get("data"), meta.get("upgrades"), rid) if cfg else "The model"
     test = {"mixed": f"{cfg.get('folds', 10)}-fold cross-validation", "csa": "official CSA split test",
             "loso": "leave-study-out test"}.get(sch, "held-out test")
     return f"{who}'s {test}"
@@ -659,7 +686,7 @@ def run_overview(rid):
         tabs.append({"key": "cross", "label": "Cross-study"})
     tabs.append({"key": "compare", "label": "Compare runs"})
     return {"id": rid, "state": state, "live": state in LIVE,
-            "facts": [x for x in (display_name(cfg.get("model"), data, _run_meta(cfg, rid)["upgrades"]), D.dataset_name(data),
+            "facts": [x for x in (display_name(cfg.get("model"), data, _run_meta(cfg, rid)["upgrades"], rid), D.dataset_name(data),
                                   "total " + U.hms(timing.get("wall_seconds") or stt.get("elapsed")), dev) if x],
             "settings": U.settings_chips(spec, cfg.get("folds"), D.unit_of(data)["name"]) + ([cfg["note"]] if cfg.get("note") else []),
             "tabs": tabs, "empty": not sums and not src and not any(t["key"] == "external" for t in tabs),
@@ -956,7 +983,7 @@ def compare_table():
         for s, m in sm.items():
             no_int = c.get("model") == "proposed" and not spec.get("interaction", True)
             gm = spec.get("g_mode") if spec.get("arch") == "graph" else None
-            rows.append({"run": r["id"], "model": display_name(c.get("model"), c.get("data"), _run_meta(c, r["id"])["upgrades"])
+            rows.append({"run": r["id"], "model": display_name(c.get("model"), c.get("data"), _run_meta(c, r["id"])["upgrades"], r["id"])
                          + (", no interaction module" if no_int else "") + (f", {gm}" if gm else ""),
                          "upgrades": C.upgrades_tag(spec) or "none",
                          "target": {"drug_z": "drug-wise z", "study_z": "study-wise z"}.get(spec.get("target"), "raw"),
@@ -1185,7 +1212,7 @@ def live(rid):
                     "rows": [[clean(r.get(c)) for c in cols] for r in rows[:400]]}
     curve = st_.get("curve") or []
     return {"id": rid, "state": state, "live": state in LIVE, "word": word,
-            "facts": [x for x in (display_name(cfg.get("model"), cfg.get("data"), C.upgrades_tag(spec)), C.upgrades_tag(spec) and "upgrades " + C.upgrades_tag(spec),
+            "facts": [x for x in (display_name(cfg.get("model"), cfg.get("data"), C.upgrades_tag(spec), rid), C.upgrades_tag(spec) and "upgrades " + C.upgrades_tag(spec),
                                   D.dataset_name(cfg.get("data", "?")),
                                   ", ".join(C.SCHEMES[s]["name"] for s in cfg.get("schemes", [])) or "all-data model",
                                   st_.get("message", ""), st_.get("optimizer") and "optimizer: " + st_["optimizer"]) if x],

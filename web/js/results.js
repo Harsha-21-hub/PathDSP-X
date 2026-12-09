@@ -305,7 +305,7 @@ async function correlations(box) {
   const ren = (o) => ({ ...o, labels: o.labels.map((s) => s.replace("Model B", "Enhanced")) });
   const views = {
     predictions: { label: "Baseline vs Enhanced", title: "Baseline and Enhanced (IC50) predictions, and their errors",
-      sub: `GDSC 10-fold, the same folds for both (seed 42), ${d.predictions.n.toLocaleString("en-US")} held-out pairs, −log10 IC50. Both models correlate 0.94 with the lab; their errors correlate 0.86, so they mostly miss on the same pairs.`, data: ren(d.predictions), digits: 4 },
+      sub: `GDSC 10-fold, the same folds for both (seed 42), ${d.predictions.n.toLocaleString("en-US")} held-out pairs, −log10 IC50. Both models correlate 0.94 with the lab; their errors correlate 0.91, so they mostly miss on the same pairs.`, data: ren(d.predictions), digits: 4 },
     studies: { label: "Five studies", title: "How the five studies agree on the same pairs",
       sub: "Pearson r of AAC on cell line and drug pairs measured in two studies. Even the labs agree only 0.69 to 0.82, which is why a model must be tested on a study it never saw. Point at a cell for the number of shared pairs.", data: d.studies, digits: 2 },
     features: { label: "Input features", title: "The top input features and the drug response",
