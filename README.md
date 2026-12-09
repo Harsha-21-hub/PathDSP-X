@@ -110,7 +110,8 @@ The code is on GitHub. Data, models and runs are too large for git and are **not
 
 Data, models and runs are attached to the GitHub release
 [PathDSP-X v1.1: data and the final A100 models](https://github.com/Harsha-21-hub/PathDSP-X/releases/latest):
-`PathDSP-X_data.zip`, `PathDSP-X_A100_models.zip` and `PathDSP-X_A100_runs.zip`. Extract them next to `app.py`.
+**PathDSP-X data** (`PathDSP-X_data.zip`), **PathDSP-X model** (`PathDSP-X_models.zip`) and **PathDSP-X runs**
+(`PathDSP-X_runs.zip`). Extract them next to `app.py`.
 The website uses only the four models listed above.
 
 `data/csa/` can be rebuilt from the raw benchmark files with `tools/build_csa.py`.
