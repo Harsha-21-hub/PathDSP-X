@@ -1,0 +1,20 @@
+,Baseline · GDSC,Enhanced · GDSC,Baseline · 5 studies (LOSO),Enhanced · 5 studies (LOSO)
+model,Baseline (PathDSP),Enhanced (Model B),Baseline (PathDSP),Enhanced (Model B)
+data,GDSC · IC50,GDSC · IC50,5 studies · AAC,5 studies · AAC
+test,10-fold CV,10-fold CV,leave-one-study-out,leave-one-study-out
+state,running,running,running,running
+models done,10 / 11,0 / 11,0 / 6,0 / 6
+epoch now,epoch 122 (max 800),epoch 40 (max 800),epoch 35 (max 800),epoch 3 (max 800)
+RMSE ↓,0.3942 ± 0.0079,–,–,–
+MAE ↓,0.2921 ± 0.0054,–,–,–
+R² ↑,0.8934,–,–,–
+PCC ↑,0.9454,–,–,–
+SCC ↑,0.9188,–,–,–
+per-drug PCC ↑,0.7547,–,–,–
+90% interval coverage,0.901,–,–,–
+CCLE external RMSE / PCC,– / –,– / –,(GDSC only),(GDSC only)
+"best epoch (mean, range)",38 (12–67),–,–,–
+epochs run (mean),68,–,–,–
+all-data model,yes,no,no,no
+time,56m 25s,56m 25s,56m 25s,56m 25s
+run id,20261209-050023_PathDSP_input_A100-base_gdsc,20261209-050022_PathDSP-X_input_A100-enh_gdsc,20261209-050021_PathDSP_csa-ALL_A100-base_csa,20261209-050020_PathDSP-X_csa-ALL_A100-enh_csa
